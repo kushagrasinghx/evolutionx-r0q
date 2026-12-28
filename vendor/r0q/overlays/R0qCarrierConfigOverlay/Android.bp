@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "R0qCarrierConfigOverlay",
+    product_specific: true,
+}

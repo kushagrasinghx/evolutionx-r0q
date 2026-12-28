@@ -1,0 +1,6 @@
+genfscon sysfs /devices/platform/soc/soc:battery/power_supply/battery/batt_misc_event       u:object_r:vendor_sysfs_r0q_charging:s0
+genfscon sysfs /devices/platform/soc/soc:battery/power_supply/battery/hv_charger_status     u:object_r:vendor_sysfs_r0q_charging:s0
+genfscon sysfs /devices/platform/soc/soc:battery/power_supply/battery/charge_type           u:object_r:vendor_sysfs_r0q_charging:s0
+genfscon sysfs /devices/platform/soc/soc:battery/power_supply/battery/hv_wc_charger_status  u:object_r:vendor_sysfs_r0q_charging:s0
+genfscon sysfs /devices/platform/soc/soc:battery/power_supply/battery/batt_full_capacity    u:object_r:vendor_sysfs_r0q_charge_limit:s0
+genfscon sysfs /devices/platform/soc/soc:battery/power_supply/battery/batt_soc_rechg        u:object_r:vendor_sysfs_r0q_charge_limit:s0

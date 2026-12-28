@@ -1,0 +1,2 @@
+# SystemUI: lock screen charging text
+allow platform_app vendor_sysfs_r0q_charging:file r_file_perms;

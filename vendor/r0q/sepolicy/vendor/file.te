@@ -1,0 +1,4 @@
+# Charger details SystemUI shows on the lock screen (fast charging, battery protection active)
+type vendor_sysfs_r0q_charging, fs_type, sysfs_type;
+# Battery protection limits written by init (init/r0q-battery.rc)
+type vendor_sysfs_r0q_charge_limit, fs_type, sysfs_type;

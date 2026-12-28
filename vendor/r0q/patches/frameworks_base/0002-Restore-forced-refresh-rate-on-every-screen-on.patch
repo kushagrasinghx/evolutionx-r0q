@@ -1,0 +1,17 @@
+diff --git a/services/core/java/com/android/server/EvolutionSystemExService.java b/services/core/java/com/android/server/EvolutionSystemExService.java
+index 17c71b8b4..b164707c8 100644
+--- a/services/core/java/com/android/server/EvolutionSystemExService.java
++++ b/services/core/java/com/android/server/EvolutionSystemExService.java
+@@ -226,10 +226,10 @@ public class EvolutionSystemExService extends SystemService {
+                     onScreenOff();
+                     break;
+                 case ACTION_SCREEN_ON:
++                    // Always restore the forced refresh rate that onScreenOff() dropped.
++                    onScreenOn();
+                     if (!mHandledUnlock && !mKeyguardManager.isKeyguardLocked()) {
+                         onScreenUnlocked();
+-                    } else {
+-                        onScreenOn();
+                     }
+                     break;
+                 case ACTION_USER_PRESENT:

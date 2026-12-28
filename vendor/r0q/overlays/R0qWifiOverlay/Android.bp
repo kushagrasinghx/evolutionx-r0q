@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "R0qWifiOverlay",
+    product_specific: true,
+}

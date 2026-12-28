@@ -1,0 +1,216 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+index ce81789..6c4c370 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+@@ -1401,6 +1401,9 @@ public class KeyguardIndicationController {
+      * Assumption: device is charging
+      */
+     protected String computePowerIndication() {
++        if (R0qCharging.isProtected()) {
++            return "Charging stopped to protect battery";
++        }
+         if (mBatteryDefender) {
+             String percentage = NumberFormat.getPercentInstance().format(mBatteryLevel / 100f);
+             return mContext.getResources().getString(
+@@ -1508,6 +1511,16 @@ public class KeyguardIndicationController {
+             }
+         }
+ 
++        final String tier = R0qCharging.tier(mPowerPluggedInWired, mPowerPluggedInWireless);
++        if (tier != null) {
++            String text = tier + ": " + percentage;
++            if (hasChargingTime) {
++                text += " (" + Formatter.formatShortElapsedTimeRoundingUpToMinutes(
++                        mContext, mChargingTimeRemaining) + " until full)";
++            }
++            return text + batteryInfo;
++        }
++
+         if (hasChargingTime) {
+             String chargingTimeFormatted = Formatter.formatShortElapsedTimeRoundingUpToMinutes(
+                     mContext, mChargingTimeRemaining);
+@@ -1690,7 +1703,7 @@ public class KeyguardIndicationController {
+             mBatteryLevel = status.level;
+             mBatteryPresent = status.present;
+             mTemperature = status.temperature;
+-            mBatteryDefender = isBatteryDefender(status);
++            mBatteryDefender = isBatteryDefender(status) || R0qCharging.isProtected();
+             mBatteryDead = status.isDead();
+             // when the battery is overheated, device doesn't charge so only guard on pluggedIn:
+             mEnableBatteryDefender = mBatteryDefender && status.isPluggedIn();
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/R0qCharging.java b/packages/SystemUI/src/com/android/systemui/statusbar/R0qCharging.java
+new file mode 100644
+index 0000000..1ac2b62
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/R0qCharging.java
+@@ -0,0 +1,50 @@
++package com.android.systemui.statusbar;
++
++import java.io.BufferedReader;
++import java.io.FileReader;
++import java.io.IOException;
++
++/** Galaxy S22 (r0q): charger class and battery protection state from Samsung's battery driver, named like One UI. */
++final class R0qCharging {
++    private static final String BATTERY = "/sys/class/power_supply/battery/";
++    private static final int MISC_EVENT_FULL_CAPACITY = 0x1000000;
++
++    private R0qCharging() {}
++
++    /** Charging is paused because the battery protection limit was reached. */
++    static boolean isProtected() {
++        return (readInt("batt_misc_event") & MISC_EVENT_FULL_CAPACITY) != 0;
++    }
++
++    /** One UI's name for the current charging speed, or null if the driver doesn't report it. */
++    static String tier(boolean wired, boolean wireless) {
++        if (wired) {
++            int hv = readInt("hv_charger_status");
++            if (hv >= 3) return "Super fast charging 2.0";
++            if (hv == 2) return "Super fast charging";
++            if (hv == 1) return "Fast charging";
++            return "Slow".equalsIgnoreCase(read("charge_type")) ? "Slow charging" : "Charging";
++        }
++        if (wireless) {
++            return readInt("hv_wc_charger_status") > 0 ? "Fast wireless charging" : "Wireless charging";
++        }
++        return null;
++    }
++
++    private static String read(String node) {
++        try (BufferedReader in = new BufferedReader(new FileReader(BATTERY + node))) {
++            String line = in.readLine();
++            return line == null ? "" : line.trim();
++        } catch (IOException e) {
++            return "";
++        }
++    }
++
++    private static int readInt(String node) {
++        try {
++            return Integer.parseInt(read(node));
++        } catch (NumberFormatException e) {
++            return 0;
++        }
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java b/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java
+index ddaf7eb..1da3b34 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java
+@@ -574,11 +574,33 @@ public class StatusBarIconView extends AnimatedImageView implements StatusIconDi
+         if (withClear) {
+             setImageDrawable(null);
+         }
+-        setImageDrawable(drawable);
++        setImageDrawable(isLocationInStatusBar() ? createLocationDot() : drawable);
+         mLayoutDirectionForLoadedDrawable = getLayoutDirection();
+         return true;
+     }
+ 
++    /** r0q: location in use shows as a dot, but only in the status bar (the expanded shade keeps the arrow). */
++    private boolean isLocationInStatusBar() {
++        if (!"location".equals(mSlot)) return false;
++        for (android.view.ViewParent p = getParent(); p != null; p = p.getParent()) {
++            if (p instanceof com.android.systemui.statusbar.phone.PhoneStatusBarView
++                    || p instanceof com.android.systemui.statusbar.phone.KeyguardStatusBarView) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** White 6dp circle in an 18dp box, tinted like every other status bar icon. */
++    private Drawable createLocationDot() {
++        int size = Math.round(6 * getResources().getDisplayMetrics().density);
++        android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
++        dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
++        dot.setColor(Color.WHITE);
++        dot.setSize(size, size);
++        return new android.graphics.drawable.InsetDrawable(dot, size);
++    }
++
+     public Icon getSourceIcon() {
+         return mIcon.icon;
+     }
+@@ -1130,6 +1152,10 @@ public class StatusBarIconView extends AnimatedImageView implements StatusIconDi
+     @Override
+     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+         super.onLayout(changed, left, top, right, bottom);
++        // r0q: the icon is created before it joins its bar, so swap the drawable once the parent is known.
++        if (!(getDrawable() instanceof android.graphics.drawable.InsetDrawable) && isLocationInStatusBar()) {
++            setImageDrawable(createLocationDot());
++        }
+         if (mLayoutRunnable != null) {
+             mLayoutRunnable.run();
+             mLayoutRunnable = null;
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StackedMobileIcon.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StackedMobileIcon.kt
+index c4f1b0f..6ca0bfc 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StackedMobileIcon.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StackedMobileIcon.kt
+@@ -109,7 +109,8 @@ fun StackedMobileIcon(viewModel: StackedMobileIconViewModel, modifier: Modifier
+             // Provide the RAT context needed for the resource overlays
+             val ratContext = viewModel.mobileContext ?: LocalContext.current
+             CompositionLocalProvider(LocalContext provides ratContext) {
+-                val height = with(LocalDensity.current) { IconHeightSp.toDp() }
++                // r0q: smaller network type (5G / LTE), like One UI
++                val height = with(LocalDensity.current) { 10.sp.toDp() }
+                 val paddingEnd = with(LocalDensity.current) { RatIndicatorPaddingSp.toDp() }
+                 Image(
+                     painter = painterResource(it.resId),
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java b/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
+index 752a4a1..4d00754 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
+@@ -137,8 +137,10 @@ public class FlashlightControllerImpl implements FlashlightController {
+                 CameraCharacteristics c = mCameraManager.getCameraCharacteristics(id);
+                 Boolean flashAvailable = c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                 if (flashAvailable != null && flashAvailable) {
+-                    mDefaultLevel = c.get(CameraCharacteristics.FLASH_INFO_STRENGTH_DEFAULT_LEVEL);
+-                    mMaxLevel = c.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL);
++                    // r0q: Samsung's camera HAL reports a maximum of 1. Offer One UI's five levels; R0qExtras
++                    // writes the chosen one (FLASHLIGHT_BRIGHTNESS_SETTING) to the flash driver.
++                    mDefaultLevel = 3;
++                    mMaxLevel = 5;
+                     mStrengthControlSupported = (mMaxLevel > 1);
+                     mCameraId.set(id);
+ 
+@@ -180,7 +182,7 @@ public class FlashlightControllerImpl implements FlashlightController {
+                                 int level = (mCurrentLevel > 0) ? mCurrentLevel : mDefaultLevel;
+                                 level = Math.max(1, Math.min(level, mMaxLevel));
+                                 if (DEBUG) Log.d(TAG, "Turning on torch with level " + level);
+-                                mCameraManager.turnOnTorchWithStrengthLevel(mCameraId.get(), level);
++                                mCameraManager.setTorchMode(mCameraId.get(), true);
+                             } else {
+                                 if (DEBUG) Log.d(TAG, "Turning on torch (no strength support)");
+                                 mCameraManager.setTorchMode(mCameraId.get(), true);
+@@ -261,7 +263,7 @@ public class FlashlightControllerImpl implements FlashlightController {
+                         ", wasEnabled: " + wasEnabled);
+                 
+                 if (wasEnabled) {
+-                    mCameraManager.turnOnTorchWithStrengthLevel(mCameraId.get(), clampedLevel);
++                    mCameraManager.setTorchMode(mCameraId.get(), true);
+                 }
+ 
+                 dispatchStrengthChanged(clampedLevel);
+@@ -409,19 +411,7 @@ public class FlashlightControllerImpl implements FlashlightController {
+         @Override
+         @WorkerThread
+         public void onTorchStrengthLevelChanged(@NonNull String cameraId, int newStrengthLevel) {
+-            if (!TextUtils.equals(cameraId, mCameraId.get())) return;
+-            synchronized (FlashlightControllerImpl.this) {
+-                if (mCurrentLevel == newStrengthLevel) return;
+-                mCurrentLevel = newStrengthLevel;
+-            }
+-            float percent = Math.max(0.01f, (float) newStrengthLevel / (float) mMaxLevel);
+-            Settings.System.putFloatForUser(
+-                    mContext.getContentResolver(),
+-                    FLASHLIGHT_BRIGHTNESS_SETTING,
+-                    percent,
+-                    UserHandle.USER_CURRENT);
+-            if (DEBUG) Log.d(TAG, "Strength level changed: " + newStrengthLevel + "/" + mMaxLevel);
+-            dispatchStrengthChanged(newStrengthLevel);
++            // r0q: the camera service only ever reports level 1; it would overwrite the user's choice.
+         }
+ 
+         private void setCameraAvailable(boolean available) {

@@ -1,0 +1,17 @@
+diff --git a/src/java/com/android/internal/telephony/subscription/SubscriptionManagerService.java b/src/java/com/android/internal/telephony/subscription/SubscriptionManagerService.java
+index d945e72..5ecfc53 100644
+--- a/src/java/com/android/internal/telephony/subscription/SubscriptionManagerService.java
++++ b/src/java/com/android/internal/telephony/subscription/SubscriptionManagerService.java
+@@ -894,8 +894,11 @@ public class SubscriptionManagerService extends ISub.Stub {
+         if (uiccSlots == null) return iccidList;
+ 
+         for (UiccSlot uiccSlot : uiccSlots) {
++            // Some carrier SIM cards contain an eUICC chip. They are inserted like any other card, so
++            // a disabled one must stay listed or the user can't enable it again.
+             if (uiccSlot != null && uiccSlot.getCardState() != null
+-                    && uiccSlot.getCardState().isCardPresent() && !uiccSlot.isEuicc()) {
++                    && uiccSlot.getCardState().isCardPresent()
++                    && (!uiccSlot.isEuicc() || uiccSlot.isRemovable())) {
+                 // Non euicc slots will have single port, so use default port index.
+                 String iccId = uiccSlot.getIccId(TelephonyManager.DEFAULT_PORT_INDEX);
+                 if (!TextUtils.isEmpty(iccId)) {

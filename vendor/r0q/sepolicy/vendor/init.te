@@ -1,0 +1,5 @@
+# r0q-battery.rc, r0q-perf.rc, r0q-usb.rc
+allow init vendor_sysfs_r0q_charge_limit:file { write open getattr };
+allow init vendor_sysfs_kgsl:file { write open getattr };
+allow init sysfs_usb:file { write open getattr };
+allow init vendor_sysfs_touchscreen_writable:file { write open getattr };

@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "R0qImsFrameworkOverlay",
+    product_specific: true,
+}

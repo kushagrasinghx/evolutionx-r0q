@@ -1,0 +1,39 @@
+diff --git a/src/com/android/server/telecom/CallAudioModeStateMachine.java b/src/com/android/server/telecom/CallAudioModeStateMachine.java
+index a220e51..0f5ce96 100644
+--- a/src/com/android/server/telecom/CallAudioModeStateMachine.java
++++ b/src/com/android/server/telecom/CallAudioModeStateMachine.java
+@@ -523,6 +523,7 @@ public class CallAudioModeStateMachine extends StateMachine {
+             Log.i(this, "enter: AudioManager#requestAudioFocus(CALL)");
+             mAudioManager.requestAudioFocusForCall(AudioManager.STREAM_VOICE_CALL,
+                 AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
++            sendCallSimSlot();
+             Log.i(this, "enter: AudioManager#setMode(MODE_IN_CALL)");
+             mAudioManager.setMode(AudioManager.MODE_IN_CALL);
+             mLocalLog.log("Mode MODE_IN_CALL");
+@@ -530,6 +531,26 @@ public class CallAudioModeStateMachine extends StateMachine {
+             mCallAudioManager.setCallAudioRouteFocusState(CallAudioRouteController.ACTIVE_FOCUS);
+         }
+ 
++        /**
++         * r0q: Samsung's audio HAL has one modem voice session per SIM and picks it from g_call_sim_slot, which it only
++         * accepts before MODE_IN_CALL. Without it, 2G/3G calls on the SIM that isn't the data SIM are silent.
++         * Telecom runs in system_server: nothing here may throw.
++         */
++        private void sendCallSimSlot() {
++            try {
++                Call call = mCallAudioManager.getForegroundCall();
++                if (call == null || call.getTargetPhoneAccount() == null) return;
++                int subId = call.getContext().getSystemService(android.telephony.TelephonyManager.class)
++                        .getSubscriptionId(call.getTargetPhoneAccount());
++                int slot = android.telephony.SubscriptionManager.getSlotIndex(subId);
++                if (slot == 0 || slot == 1) {
++                    mAudioManager.setParameters("g_call_sim_slot=0x0" + (slot + 1));
++                }
++            } catch (RuntimeException e) {
++                Log.w(LOG_TAG, "r0q: SIM slot not sent to the audio HAL: " + e);
++            }
++        }
++
+         @Override
+         public boolean processMessage(Message msg) {
+             if (super.processMessage(msg) == HANDLED) {

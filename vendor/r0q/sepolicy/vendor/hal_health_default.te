@@ -1,0 +1,2 @@
+# These nodes were sysfs_batteryinfo before they got their own labels
+allow hal_health_default { vendor_sysfs_r0q_charging vendor_sysfs_r0q_charge_limit }:file rw_file_perms;

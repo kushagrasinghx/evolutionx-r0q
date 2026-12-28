@@ -1,0 +1,27 @@
+prebuilt_etc {
+    name: "r0q-battery.rc",
+    src: "r0q-battery.rc",
+    sub_dir: "init",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "r0q-perf.rc",
+    src: "r0q-perf.rc",
+    sub_dir: "init",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "r0q-usb.rc",
+    src: "r0q-usb.rc",
+    sub_dir: "init",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "r0q-aod.rc",
+    src: "r0q-aod.rc",
+    sub_dir: "init",
+    system_ext_specific: true,
+}

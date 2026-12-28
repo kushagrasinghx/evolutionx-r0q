@@ -1,0 +1,9 @@
+# USB host (DACs, drives, keyboards): Samsung's usb_notify waits for One UI to report the lock screen state and blocks
+# every host device about 10 s after it loads if nothing did. Report "unlocked" before that (plain AOSP behaviour).
+# This driver takes a number: 0 unlocked, 1 and 2 locked. Newer Samsung kernels use names such as SUNNY_WORK_MODE
+# and this one rejects them. Written twice because a slow first start can reach "boot" after the 10 s are over.
+on post-fs
+    write /sys/class/usb_notify/usb_control/usb_sl 0
+
+on boot
+    write /sys/class/usb_notify/usb_control/usb_sl 0

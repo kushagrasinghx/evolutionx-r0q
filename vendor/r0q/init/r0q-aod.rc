@@ -1,0 +1,7 @@
+# Always-on display in the panel's low-power mode (30 Hz), like One UI. Samsung's AOD service sets this mode before the
+# panel enters low power; AOSP has no such service, and without it msm_drm leaves the AOD brightness unset
+# ("AOD service didn't set proper LPM mode before enter LPM").
+# 65538 = 0x10002: format 1 (brightness follows the backlight level), mode 2 (HLPM). The driver keeps it across AOD cycles.
+# Goes with doze_display_state_supported in R0qSystemUIOverlay.
+on property:sys.boot_completed=1
+    write /sys/class/lcd/panel/alpm 65538

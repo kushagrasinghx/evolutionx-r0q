@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "R0qSystemUIOverlay",
+    product_specific: true,
+}

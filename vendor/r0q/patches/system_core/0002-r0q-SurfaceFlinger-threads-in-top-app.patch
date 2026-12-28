@@ -1,0 +1,38 @@
+diff --git a/libprocessgroup/profiles/task_profiles.json b/libprocessgroup/profiles/task_profiles.json
+index 35c0043..e07e2bf 100644
+--- a/libprocessgroup/profiles/task_profiles.json
++++ b/libprocessgroup/profiles/task_profiles.json
+@@ -570,7 +570,15 @@
+           "Params":
+           {
+             "Controller": "cpuset",
+-            "Path": "foreground"
++            "Path": "top-app"
++          }
++        },
++        {
++          "Name": "JoinCgroup",
++          "Params":
++          {
++            "Controller": "cpu",
++            "Path": "top-app"
+           }
+         }
+       ]
+@@ -583,7 +591,15 @@
+           "Params":
+           {
+             "Controller": "cpuset",
+-            "Path": "foreground"
++            "Path": "top-app"
++          }
++        },
++        {
++          "Name": "JoinCgroup",
++          "Params":
++          {
++            "Controller": "cpu",
++            "Path": "top-app"
+           }
+         }
+       ]
