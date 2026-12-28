@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- 84 px as on the stock-based GSI (4.8 mm); the SystemUI overlay's top padding is tuned for it -->
+    <dimen name="status_bar_height_default">@dimen/status_bar_height</dimen>
+    <dimen name="status_bar_height">84px</dimen>
+    <dimen name="rounded_corner_radius">33dp</dimen>
+</resources>
