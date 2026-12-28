@@ -1,0 +1,6 @@
+* -text
+*.ko binary
+*.img binary
+*.dtb binary
+device/samsung/r0q/prebuilt/** -diff linguist-vendored
+manifests/pinned.xml linguist-generated

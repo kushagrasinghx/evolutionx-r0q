@@ -1,0 +1,12 @@
+Evolution X for the Galaxy S22 (r0q)
+
+The scripts, documentation and vendor/r0q (except the patches) are licensed under the Apache License 2.0, see LICENSE.
+
+Other parts keep their own terms:
+- vendor/r0q/patches: the license of the project each patch changes (for example GPL-2.0 for packages_apps_PhhIms and
+  kernel_samsung_sm8450, Apache-2.0 for the Android projects).
+- device/samsung/r0q: based on https://github.com/wonderful-mobile/android_device_samsung_r0q, with changes.
+- device/samsung/r0q/prebuilt/Image: Linux kernel, GPL-2.0, taken unchanged from the device tree above.
+  That author's kernel source: https://github.com/wonderful-mobile/android_kernel_samsung_r0q-lineage
+- device/samsung/r0q/prebuilt (modules, dtb, dtbo) and audio: files from Samsung's phone software, property of their owners.
+- assets/banner.png: Evolution X, from https://github.com/Evolution-X/platform_manifest (branch "pie", EvoBanner.png).

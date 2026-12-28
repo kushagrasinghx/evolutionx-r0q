@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Evolution X (bka, Android 16 QPR2) for Galaxy S22 Snapdragon SM-S901E (r0q). Copied to src/.repo/local_manifests/.
+     device/samsung/r0q and vendor/samsung/r0q are local (not listed here), so repo sync never touches them. -->
+<manifest>
+  <!-- Samsung HALs (fingerprint, health, vibrator, sensors, RIL helpers) -->
+  <project path="hardware/samsung" name="LineageOS/android_hardware_samsung" remote="github" revision="lineage-23.2" clone-depth="1" />
+  <!-- Kernel sources for the device tree (boots Samsung's prebuilt kernel for now; headers come from here) -->
+  <project path="kernel/samsung/sm8450" name="wonderful-mobile/android_kernel_samsung_r0q-lineage" remote="github" revision="lineage-22.2" clone-depth="1" />
+  <project path="kernel/samsung/sm8450-modules" name="wonderful-mobile/android_kernel_samsung_sm8450-modules" remote="github" revision="lineage-22.2" clone-depth="1" />
+  <project path="kernel/samsung/sm8450-devicetrees" name="wonderful-mobile/android_kernel_samsung_sm8450-devicetrees" remote="github" revision="lineage-22.2" clone-depth="1" />
+
+  <!-- Open-source IMS (VoLTE / VoWiFi / SMS), built from source -->
+  <project path="packages/apps/PhhIms" name="krazey/ims" remote="github" revision="main" clone-depth="1" />
+  <project path="packages/apps/PhhIms/app/jni/rnnoise" name="amikhasenko/rnnoise" remote="github" revision="f94e734aa504e34100516c7d486cf69fc4174f00" />
+  <project path="packages/apps/PhhIms/app/jni/webrtc-aec3" name="ewan-xu/AEC3" remote="github" revision="6b11f0f31cd10f6bf68025ccad771f545d87dbce" />
+  <project path="packages/apps/PhhIms/app/jni/webrtc-aec3/base/abseil" name="abseil/abseil-cpp" remote="github" revision="852fc61f31b3d68df58ba6a167dff73fee04558f" clone-depth="1" />
+
+  <!-- Trims: emulator / virtual-device files a phone build does not use (disk space) -->
+  <remove-project name="kernel/prebuilts/mainline/arm64" />
+  <remove-project name="kernel/prebuilts/mainline/x86-64" />
+  <remove-project name="kernel/prebuilts/common-modules/virtual-device/6.1/arm64" />
+  <remove-project name="kernel/prebuilts/common-modules/virtual-device/6.1/x86-64" />
+  <remove-project name="kernel/prebuilts/common-modules/virtual-device/6.6/arm64" />
+  <remove-project name="kernel/prebuilts/common-modules/virtual-device/6.6/x86-64" />
+  <remove-project name="kernel/prebuilts/common-modules/virtual-device/6.12/arm64" />
+  <remove-project name="kernel/prebuilts/common-modules/virtual-device/6.12/x86-64" />
+  <remove-project name="kernel/prebuilts/common-modules/virtual-device/mainline/arm64" />
+  <remove-project name="kernel/prebuilts/common-modules/virtual-device/mainline/x86-64" />
+  <remove-project name="device/google/cuttlefish_prebuilts" />
+  <remove-project name="device/google/cuttlefish_vmm" />
+  <remove-project name="device/google/trout" />
+  <remove-project name="LineageOS/android_external_chromium-webview_prebuilt_x86" />
+  <remove-project name="LineageOS/android_external_chromium-webview_prebuilt_x86_64" />
+</manifest>
